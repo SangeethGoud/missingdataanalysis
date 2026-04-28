@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Missing Data Analysis Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/frontend/styles.css?v=20260428-1" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="/frontend/app.js?v=20260428-1" defer></script>
+  </head>
+  <body>
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+
+    <main class="dashboard-shell">
+      <aside class="sidebar card">
+        <div class="brand-block">
+          <p class="eyebrow">Modeling Studio</p>
+          <h1>Missing Data Analysis Lab</h1>
+          <p>Run missingness diagnostics, optimize models, and monitor experiment quality in one control room.</p>
+        </div>
+
+        <nav class="nav-list" id="pageNav">
+          <button class="nav-item active" data-page="overview" type="button">Overview</button>
+          <button class="nav-item" data-page="experiment" type="button">Experiment</button>
+          <button class="nav-item" data-page="insights" type="button">Insights</button>
+          <button class="nav-item" data-page="visuals" type="button">Visuals</button>
+          <button class="nav-item" data-page="results" type="button">Results</button>
+        </nav>
+
+        <div class="hero-metrics" id="heroMetrics"></div>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-top card">
+          <div>
+            <p class="eyebrow">Research-grade regression workflow</p>
+            <h2 id="pageTitle">Overview</h2>
+          </div>
+          <div class="workspace-actions">
+            <p class="workspace-note">Distribute analysis steps across focused pages to keep experimentation clear and fast.</p>
+            <div class="live-status" id="liveStatus">
+              <strong>Live sync inactive</strong>
+              <span id="liveUpdated">Waiting for results...</span>
+            </div>
+            <div class="auth-controls" id="authControls">
+              <a class="button button-primary auth-login-link" id="loginLink" href="/login">Login</a>
+              <div class="user-menu" id="userMenu" hidden>
+                <button class="user-menu-trigger" id="userMenuTrigger" type="button">
+                  <span id="currentUserName">User</span>
+                </button>
+                <div class="user-menu-dropdown" id="userMenuDropdown">
+                  <a href="/logout">Logout</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="page active" id="page-overview">
+          <div class="grid two-up">
+            <article class="card panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Dataset</p>
+                  <h3>Dataset Summary</h3>
+                </div>
+              </div>
+              <label class="field quick-upload">
+                <span>Quick upload CSV</span>
+                <input type="file" id="quickDatasetFile" accept=".csv" />
+              </label>
+              <div class="summary-list" id="datasetSummary"></div>
+              <p class="summary-text" id="datasetSummaryText">Upload a CSV file to generate a compact dataset summary.</p>
+            </article>
+
+            <article class="card panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Missingness</p>
+                  <h3>Pattern Analysis</h3>
+                </div>
+              </div>
+              <div class="summary-list" id="missingSummary"></div>
+            </article>
+          </div>
+
+          <div class="grid two-up">
+            <article class="card panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Mechanism</p>
+                  <h3>Missingness Classification</h3>
+                </div>
+              </div>
+              <div class="summary-list" id="mechanismSummary"></div>
+            </article>
+
+            <article class="card panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Best Configuration</p>
+                  <h3>Optimal Model</h3>
+                </div>
+              </div>
+              <div class="summary-list" id="bestRunSummary"></div>
+            </article>
+          </div>
+
+          <article class="card panel">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Dataset Description</p>
+                <h3>Research Context</h3>
+              </div>
+            </div>
+            <p class="summary-text" id="datasetDescriptionBox">
+              Upload or generate data to see a full description of columns, target meaning, and missingness context.
+            </p>
+          </article>
+
+          <div class="grid two-up">
+            <article class="card panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Validation</p>
+                  <h3>Hold-out Performance</h3>
+                </div>
+              </div>
+              <div class="summary-list" id="validationSummary"></div>
+              <p class="summary-text">
+                Validation performance is measured on data not used for fitting or final test reporting.
+              </p>
+            </article>
+
+            <article class="card panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Live Monitor</p>
+                  <h3>Realtime Status</h3>
+                </div>
+              </div>
+              <div class="summary-list" id="liveSummary"></div>
+            </article>
+          </div>
+        </section>
+        <section class="page" id="page-experiment">
+          <article class="controls card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Experiment control</p>
+                <h3>Configure and run analysis</h3>
+              </div>
+              <p class="section-note">Upload a CSV or use the synthetic benchmark generated by the API.</p>
+            </div>
+
+            <form id="experimentForm" class="control-grid">
+              <label class="field">
+                <span>Dataset</span>
+                <input type="file" id="datasetFile" accept=".csv" />
+              </label>
+
+              <label class="field">
+                <span>Target column</span>
+                <input type="text" id="targetColumn" value="target" placeholder="target" />
+              </label>
+
+              <label class="field">
+                <span>Imputation method</span>
+                <small class="field-hint" title="Imputation fills missing values so models can train consistently without dropping too much data.">Why this matters</small>
+                <select id="imputationMethod">
+                  <option value="drop_rows">Drop rows</option>
+                  <option value="mean" selected>Mean imputation</option>
+                  <option value="median">Median imputation</option>
+                  <option value="iterative">Iterative imputation</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Model</span>
+                <select id="modelName">
+                  <option value="linear_regression">Linear Regression</option>
+                  <option value="ridge" selected>Ridge Regression</option>
+                  <option value="lasso">Lasso Regression</option>
+                  <option value="random_forest">Random Forest</option>
+                </select>
+              </label>
+
+              <label class="field inline">
+                <span>Optimize model</span>
+                <small class="field-hint" title="Bayesian optimization searches promising hyperparameters efficiently instead of brute force.">Why Bayesian optimization</small>
+                <input type="checkbox" id="optimizeModel" checked />
+              </label>
+
+              <label class="field">
+                <span>Random state</span>
+                <input type="text" id="randomState" value="42" placeholder="42" />
+              </label>
+
+              <label class="field inline">
+                <span>Inject missingness into uploaded CSV</span>
+                <input type="checkbox" id="introduceMissing" />
+              </label>
+
+              <label class="field inline">
+                <span>Structured missingness</span>
+                <input type="checkbox" id="structuredMissingness" checked />
+              </label>
+
+              <label class="field">
+                <span>Missing rate</span>
+                <input type="range" id="missingRate" min="0.05" max="0.4" step="0.01" value="0.15" />
+                <strong id="missingRateLabel">0.15</strong>
+              </label>
+            </form>
+
+            <div class="control-actions">
+              <button class="button button-secondary" id="analyzeButton" type="button">Analyze Missingness</button>
+              <button class="button button-primary" id="trainButton" type="button">Train / Optimize</button>
+              <button class="button button-ghost" id="refreshButton" type="button">Refresh Default Benchmark</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-insights">
+          <div class="grid two-up">
+            <article class="card panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Feature impact</p>
+                  <h3>Top Influencers</h3>
+                </div>
+              </div>
+              <div class="summary-list" id="featureImportance"></div>
+            </article>
+
+            <article class="card panel">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Imputation ranking</p>
+                  <h3>Strategy Performance</h3>
+                </div>
+              </div>
+              <div class="summary-list" id="imputationRanking"></div>
+            </article>
+          </div>
+
+          <article class="card insights-card">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Automated analysis</p>
+                <h3>Key insights and explanations</h3>
+              </div>
+            </div>
+            <div class="insights-grid" id="insightsGrid"></div>
+          </article>
+        </section>
+
+        <section class="page" id="page-visuals">
+          <div class="grid two-up">
+            <article class="card chart-card">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Visualization</p>
+                  <h3>Missing percentages by column</h3>
+                </div>
+              </div>
+              <canvas id="missingChart"></canvas>
+            </article>
+
+            <article class="card chart-card">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Visualization</p>
+                  <h3>Model performance comparison</h3>
+                </div>
+              </div>
+              <canvas id="performanceChart"></canvas>
+            </article>
+          </div>
+
+          <article class="card chart-card">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Realtime</p>
+                <h3>Performance Trend</h3>
+              </div>
+              <p class="section-note">Tracks the latest experiment MSE as new runs arrive.</p>
+            </div>
+            <canvas id="trendChart"></canvas>
+          </article>
+
+          <div class="grid two-up">
+            <article class="card media-card">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Artifact</p>
+                  <h3>Missingness heatmap</h3>
+                </div>
+              </div>
+              <img id="heatmapImage" alt="Missingness heatmap" />
+            </article>
+
+            <article class="card media-card">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Artifact</p>
+                  <h3>Actual vs predicted</h3>
+                </div>
+              </div>
+              <img id="predictionImage" alt="Actual versus predicted plot" />
+            </article>
+          </div>
+
+          <div class="grid two-up">
+            <article class="card media-card">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Diagnostic</p>
+                  <h3>Residuals vs predicted</h3>
+                </div>
+              </div>
+              <img id="residualsVsPredictedImage" alt="Residuals vs predicted" />
+            </article>
+
+            <article class="card media-card">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Diagnostic</p>
+                  <h3>Q-Q plot (normality)</h3>
+                </div>
+              </div>
+              <img id="qqPlotImage" alt="Q-Q plot" />
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="page-results">
+          <article class="card table-card">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Results</p>
+                <h3>Experiment Table</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Imputation</th>
+                    <th>Model</th>
+                    <th>Status</th>
+                    <th>MSE</th>
+                    <th>RMSE</th>
+                    <th>R2</th>
+                    <th>Rows</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsTable"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card prediction-card">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Prediction output</p>
+                <h3>Prediction Results</h3>
+              </div>
+              <div class="prediction-actions">
+                <button class="button button-ghost" id="downloadPredictionsButton" type="button" disabled>Download Predictions CSV</button>
+              </div>
+            </div>
+            <p class="section-note" id="predictionsEmptyState" title="Predictions estimate target values using the trained model on unseen test data.">Train a model to generate prediction results.</p>
+            <div class="table-wrap prediction-table-wrap">
+              <table class="prediction-table">
+                <thead>
+                  <tr>
+                    <th>Actual</th>
+                    <th>Predicted</th>
+                    <th>Absolute Error</th>
+                  </tr>
+                </thead>
+                <tbody id="predictionsTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

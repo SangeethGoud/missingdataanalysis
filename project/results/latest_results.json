@@ -1,0 +1,46 @@
+[
+  {
+    "imputation_method": "mean",
+    "model_name": "ridge",
+    "optimized": false,
+    "train_rows": 64,
+    "val_rows": 16,
+    "test_rows": 21,
+    "params": {},
+    "val_mse": 10.881120225437183,
+    "val_rmse": 3.2986543052337542,
+    "val_r2": 0.9999581253288002,
+    "val_mae": 2.9042059528154347,
+    "mse": 15.714163759589448,
+    "rmse": 3.964109453532968,
+    "r2": 0.9999198329757643,
+    "mae": 2.541593945089376,
+    "cv_mse": null,
+    "cv_r2": null,
+    "trials": null
+  },
+  {
+    "imputation_method": "mean",
+    "model_name": "ridge",
+    "optimized": true,
+    "train_rows": 64,
+    "val_rows": 16,
+    "test_rows": 21,
+    "params": {
+      "alpha": 0.06754636538444869,
+      "fit_intercept": true,
+      "solver": "sag"
+    },
+    "val_mse": 7.716614727267427,
+    "val_rmse": 2.7778795379331025,
+    "val_r2": 0.999970303544324,
+    "val_mae": 1.8043130470080868,
+    "mse": 16.245039164820117,
+    "rmse": 4.030513511305987,
+    "r2": 0.9999171246737427,
+    "mae": 1.8340412930930423,
+    "cv_mse": 4.834743384657324,
+    "cv_r2": 0.9999655558529337,
+    "trials": 30.0
+  }
+]

@@ -1,0 +1,15 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+flask>=3.0
+python-dotenv>=1.0
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+matplotlib>=3.9
+seaborn>=0.13
+optuna>=3.6
+shap>=0.44
+scipy>=1.13
+pymongo>=4.8
+bcrypt>=4.1
